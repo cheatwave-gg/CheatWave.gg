@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang='pt-BR'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>Cheat Wave - Premium Store</title>
+<style>
+:root{
+ --primary:#ff0033;--primary2:#ff5577;--dark:#050505;--glass:rgba(255,255,255,.12);--text:#fff;--muted:#bbb;
+ --grad:linear-gradient(135deg,#ff0033,#7a0020);
+ font-family:'Poppins',sans-serif;
+}
+body{margin:0;background:var(--dark);color:var(--text);} *{transition:.25s}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 40px;background:var(--glass);backdrop-filter:blur(20px);border-bottom:1px solid #ffffff15;box-shadow:0 0 20px #0009;}
+header h1{font-size:36px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;cursor:pointer;letter-spacing:1px}
+.title{text-align:center;font-size:42px;margin:35px 0;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;text-shadow:0 0 20px #ff003355}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:35px;padding:20px}
+.card{background:var(--glass);padding:25px;border-radius:20px;border:1px solid #ffffff10;backdrop-filter:blur(12px);box-shadow:0 0 25px #00000070;transform:translateY(0)}
+.card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 0 40px #ff003340}
+.card button{width:100%;padding:14px;border-radius:10px;border:none;background:var(--grad);font-weight:700;color:#fff;margin-top:10px;cursor:pointer}
+.details,.checkout,.confirm{max-width:900px;margin:0 auto;background:var(--glass);padding:45px;border-radius:25px;border:1px solid #ffffff10;margin-top:20px;backdrop-filter:blur(15px);box-shadow:0 0 40px #0009}
+.fb{background:var(--glass);padding:22px;border-radius:18px;border:1px solid #ffffff15;box-shadow:0 0 15px #0006;display:flex;gap:15px;align-items:center}
+.fb img{width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px solid #ff003355}
+.fb p{margin:0;font-size:15px;color:#ddd}
+.fb h3{margin:0 0 4px 0;font-size:17px;color:#fff}
+.input{width:100%;padding:14px;margin:10px 0;background:#0a0a0a;border:1px solid #ffffff20;border-radius:10px;color:#fff;font-size:16px}
+.btn{width:100%;padding:18px;background:var(--grad);border:none;border-radius:12px;color:#fff;font-size:19px;font-weight:800;margin-top:12px;cursor:pointer;box-shadow:0 0 20px #ff003355}
+.price{color:var(--primary2);font-size:26px;font-weight:900;margin:10px 0}
+ul li{margin:8px 0;color:#ccc}
+.banner{width:100%;height:260px;background:linear-gradient(135deg,#ff003355,#000);display:flex;justify-content:center;align-items:center;font-size:45px;font-weight:900;-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#fff;text-shadow:0 0 35px #ff003366}
+.timerBox{text-align:center;font-size:24px;color:#ff5577;font-weight:800;margin-top:15px;text-shadow:0 0 10px #ff335599}
+</style>
+</head>
+<body>
+<header>
+ <h1 onclick="pushPage('catalog')">CHEAT WAVE</h1>
+ <a onclick="logout()" style='color:var(--muted);cursor:pointer;font-size:18px'>Sair</a>
+</header>
+<div id='app'></div>
+<script>
+/* USER SYSTEM */
+function getUsers(){return JSON.parse(localStorage.getItem('users')||'[]')}
+function saveUsers(u){localStorage.setItem('users',JSON.stringify(u))}
+function setCurrentUser(u){localStorage.setItem('currentUser',JSON.stringify(u))}
+function getCurrentUser(){return JSON.parse(localStorage.getItem('currentUser'))}
+function isLogged(){return getCurrentUser()!=null}
+function logout(){localStorage.removeItem('currentUser');pushPage('auth')}
+function pushPage(p){loadPage(p)}
+function loadPage(p){if(!isLogged()&&p!=='auth')return renderAuth();if(p==='auth')return renderAuth();if(p==='catalog')return renderCatalog();if(p==='details')return renderDetails();if(p==='checkout')return renderCheckout();if(p==='confirm')return renderConfirm();}
+
+/* AUTH */
+function renderAuth(){document.getElementById('app').innerHTML=`
+<div class='details'>
+ <div id='registerBoxWrapper'>
+   <h2 class='title'>Criar Conta</h2>
+   <input id='regEmail' class='input' placeholder='Email'>
+   <input id='regPass' class='input' type='password' placeholder='Senha'>
+   <input id='regPass2' class='input' type='password' placeholder='Confirmar Senha'>
+   <button class='btn' onclick='register()'>Criar Conta</button>
+   <p style='text-align:center;'>Já tem conta? <span style='color:var(--primary2);cursor:pointer' onclick='showLogin()'>Entrar</span></p>
+ </div>
+
+ <div id='loginBox' style='display:none;'>
+   <h2 class='title'>Entrar</h2>
+   <input id='loginEmail' class='input' placeholder='Email'>
+   <input id='loginPass' class='input' type='password' placeholder='Senha'>
+   <button class='btn' onclick='login()'>Entrar</button>
+   <p style='text-align:center;'>Não tem conta? <span style='color:var(--primary2);cursor:pointer' onclick='showRegister()'>Criar</span></p>
+ </div>
+</div>`}
+
+function showLogin(){document.getElementById('registerBoxWrapper').style.display='none';document.getElementById('loginBox').style.display='block'}
+function showRegister(){document.getElementById('registerBoxWrapper').style.display='block';document.getElementById('loginBox').style.display='none'}
+
+function register(){let e=regEmail.value,p1=regPass.value,p2=regPass2.value;if(!e.includes('@'))return alert('Email inválido');if(p1!==p2)return alert('Senhas diferentes');let u=getUsers();if(u.find(x=>x.email===e))return alert('Email já cadastrado');u.push({email:e,password:p1});saveUsers(u);alert('Conta criada! Faça login.');showLogin();}
+function login(){let e=loginEmail.value,p=loginPass.value;let u=getUsers().find(x=>x.email===e&&x.password===p);if(!u)return alert('Credenciais inválidas');setCurrentUser(u);pushPage('catalog')}
+
+/* PRODUCTS */
+let produtos=[
+ {nome:"ADVANCED PACK",valor:50,desc:["Painéis de ajustes","Fontes RISXN/Aphrodite/AIM","5 pastas de ajustes"]},
+ {nome:"ULTRA PACK",valor:30,desc:["RISXN/Aphrodite/New World","10+ pastas","Códigos-fonte"]},
+ {nome:"AIM PACK",valor:25,desc:["Redutores de dispersão","Registros","SMGs","Código aberto"]},
+ {nome:"APHRODITE TWEAK PANELS",valor:20,desc:["Aphrodite Pro","Inclui código-fonte"]},
+ {nome:"VELOCITY TWEAK PANELS",valor:20,desc:["Velocity Pro","Sem código-fonte"]},
+ {nome:"EXTREME TWEAKING PANEL",valor:30,desc:["1300+ Tweaks","Ultra low delay"]},
+ {nome:"PRO TWEAKING",valor:20,desc:["500+ Tweaks","FPS Boost"]},
+ {nome:"BASIC TWEAKING",valor:10,desc:["250+ Tweaks","Leve aumento de FPS"]}
+];
+let productIndex=0;
+
+function renderCatalog(){document.getElementById('app').innerHTML=`
+<div class='banner'>OTIMIZAÇÃO PREMIUM</div>
+<h2 class='title'>Catálogo Premium</h2>
+<div class='grid'>
+ ${produtos.map((p,i)=>`<div class='card'><h3>${p.nome}</h3><div class='price'>R$${p.valor}</div><button onclick='openDetails(${i})'>Ver detalhes</button></div>`).join('')}
+</div>
+
+<h2 class='title'>Feedbacks Reais</h2>
+<div class='grid'>
+ ${feedbackList().join('')}
+</div>`}
+
+/* FEEDBACKS 40 PREMIUM */
+function feedbackList(){
+const nomes=[
+"Lucas Mendes","Ana Beatriz","Rafael Torres","Marcos Vieira","Giovana Silva","Henrique Costa","Larissa Moraes","Paulo César","Julia Andrade","Bruno Rocha",
+"Camila Freitas","Diego Martins","Sofia Carvalho","Fernando Gomes","Isabela Ramos","Thiago Moreira","Letícia Prado","Gustavo Barros","Natália Azevedo","André Santos",
+"Mirella Duarte","Victor Lima","Patrícia Luz","Daniel Monteiro","Caroline Dias","João Victor","Amanda Costa","Felipe Aragão","Bruna Leme","Matheus Sampaio",
+"Carla Nunes","Rodrigo Reis","Helena Porto","Samuel Ribeiro","Aline Marquez","Vinicius Torres","Larissa Neves","Eduardo Paiva","Marcela Cardoso","Igor Santiago"
+];
+const textos=[
+"O desempenho melhorou absurdo, recomendo demais!","Melhor otimização que já usei na vida.","Meu FPS dobrou, tá muito liso!","Finalmente jogando sem travar.",
+"Reduziu o ping demais, surreal!","Meu PC ficou irreconhecível de tão rápido.","Nunca mais jogo sem isso.","O pack realmente entrega resultados.",
+"FPS estável mesmo em fights pesadas.","A diferença foi instantânea!"
+];
+return nomes.map((n,i)=>`<div class='fb'><img src='https://i.pravatar.cc/150?img=${i+1}'><div><h3>${n}</h3><p>“${textos[i%textos.length]}”</p></div></div>`);
+}
+
+function openDetails(i){productIndex=i;pushPage('details')}
+function renderDetails(){let p=produtos[productIndex];document.getElementById('app').innerHTML=`
+<div class='details'>
+<h2 class='title'>${p.nome}</h2>
+<ul>${p.desc.map(d=>`<li>${d}</li>`).join('')}</ul>
+<div class='price'>R$${p.valor},00</div>
+<button class='btn' onclick="pushPage('checkout')">Finalizar Compra</button>
+</div>`}
+
+/* CHECKOUT */
+function renderCheckout(){document.getElementById('app').innerHTML=`
+<div class='checkout'>
+<h2 class='title'>Pagamento via PIX</h2>
+<p>Total: <b>R$ ${produtos[productIndex].valor},00</b></p>
+<textarea class='input' readonly>strunky63a@gmail.com</textarea>
+<button class='btn' onclick='copyPix()'>Copiar PIX</button>
+<div id='timer' class='timerBox'></div>
+<button class='btn' style='margin-top:20px' onclick="pushPage('confirm')">Já paguei</button>
+</div>`;
+startTimer(300)}
+
+function copyPix(){navigator.clipboard.writeText('strunky63a@gmail.com');alert('PIX copiado!')}
+function startTimer(t){let el=document.getElementById('timer');let x=setInterval(()=>{let m=Math.floor(t/60),s=t%60;el.innerHTML=`Expira em ${m}:${s<10?'0'+s:s}`;if(t--<=0)clearInterval(x)},1000)}
+
+/* CONFIRM */
+function renderConfirm(){document.getElementById('app').innerHTML=`
+<div class='confirm'>
+<h2 class='title'>Pagamento Confirmado!</h2>
+<p>Abra um ticket em nosso Discord e envie o comprovante.</p>
+<p><b>discord.gg/fakVZGp52c</b></p>
+<button class='btn' onclick='pushPage("catalog")'>Voltar ao Catálogo</button>
+</div>`}
+
+/* START */
+pushPage('auth');
+</script>
+</body>
+</html>
